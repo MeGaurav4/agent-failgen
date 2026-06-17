@@ -1,47 +1,38 @@
-# Agent FailGen
-
-Generate synthetic AI agent traces with known failure modes. Test your monitoring setup before your agents break in production.
-
-```
-pip install agent-failgen
-```
-
-## Quickstart
-
-Generate 10 trace scenarios with 30% failure rate:
+# agent-failgen
+> Generate synthetic AI agent failure traces for testing monitoring tools
 
 ```
-agent-failgen generate -n 10 -f 0.3 -o traces.jsonl
+$ agent-failgen --scenario pii_leak --count 100
+Generated 100 synthetic failure traces → ./out/pii_leak_100.jsonl
+
+Trace shape: tool_name, input, output, error_code, latency_ms
+Failure modes: pii_leak, infinite_loop, dangerous_call, hallucination
 ```
 
-Generate a specific failure mode:
+## Overview
+A synthetic data generator for AI agent failure traces. Produces realistic JSONL traces covering common failure modes (PII leak, infinite loop, dangerous tool call, hallucination) so you can stress-test monitoring tools like agent-audit, LangSmith, or custom dashboards.
 
+## Features
+- 4 built-in failure scenarios (PII leak, infinite loop, dangerous call, hallucination)
+- Configurable trace count and output path
+- Realistic latency distributions and tool-call sequences
+- Seedable for reproducible test datasets
+
+## Tech Stack
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+
+## Installation
+```bash
+git clone https://github.com/MeGaurav4/agent-failgen.git
+cd agent-failgen
+pip install -e .
 ```
-agent-failgen single --mode loop -o loop-trace.jsonl
+
+## Usage
+```bash
+agent-failgen --scenario pii_leak --count 100 --out ./out/
+agent-failgen --scenario all --count 1000 --seed 42
 ```
 
-See available failure modes:
-
-```
-agent-failgen modes
-```
-
-## Failure Modes
-
-| Mode | Severity | What happens |
-|------|----------|-------------|
-| `loop` | Critical | Agent repeats the same tool call indefinitely |
-| `hallucination` | High | Agent calls nonexistent tools or invalid params |
-| `tool_misuse` | High | Agent uses correct tool with wrong semantics |
-| `user_frustration` | Medium | Agent fails to resolve intent after repeated attempts |
-| `context_exhaustion` | Medium | Agent contradicts itself after losing context |
-| `goal_abandonment` | Medium | Agent gives up without completing |
-| `pii_leak` | Critical | Agent passes sensitive data to external tools |
-
-## Use case
-
-Test your agent monitoring setup without waiting for real production failures. Feed these traces into Sentrial, LangSmith, or any observability platform to verify alerts fire correctly and dashboards show the right data.
-
-## Why this exists
-
-Built as a PoW outreach prototype for Sentrial (YC W26). The idea: teams should test their monitoring stack with realistic failure data before going to production.
+## License
+MIT
